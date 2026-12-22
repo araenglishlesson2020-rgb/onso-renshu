@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>音素講座</title>
+<style>
+:root{--bg:#F4F4FE;--card:#fff;--ink:#24365C;--sub:#56618A;--pink:#E7229B;--line:#D8D6F0;--ok:#2B7A52;--step:#8A4B00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+main{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:22px;line-height:1.4;margin:6px 0 2px}
+h2{font-size:18px;line-height:1.45;margin:0 0 6px}
+.lead{color:var(--sub);font-size:15px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+label{display:block;font-size:15px;color:var(--sub);margin:10px 0 4px}
+input,textarea{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
+button{font-family:inherit;font-size:16px;border:0;border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--ink)}
+.btn{background:var(--ink);color:#fff;font-weight:700;width:100%;display:block}
+.btn.pink{background:var(--pink)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid #B9B6DE;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn+.btn{margin-top:8px}.row{display:flex;gap:8px}.row>*{flex:1}.row .btn+.btn{margin-top:0}
+.vid{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0 0 8px}
+.vid .no{flex:0 0 40px;height:40px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
+.vid .t{flex:1;min-width:0}.vid .t b{display:block;line-height:1.4}.vid .t small{color:var(--sub);font-size:13px;display:block;line-height:1.45}
+.vid.closed{background:transparent;cursor:default}.vid.closed .t b{color:var(--sub);font-weight:600}
+.vid.next{border:2px solid var(--pink)}
+.vid.next .no{background:var(--pink);color:#fff}
+.tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap;background:#ECEBF8;color:var(--sub)}
+.tag.now{background:#FDE7F4;color:#B3126F}.tag.ok{background:#E3F3EA;color:var(--ok)}.tag.step{background:#FFF0DD;color:var(--step)}
+.back{background:none;color:var(--sub);padding:4px 0;font-size:15px;min-height:44px}
+.video{position:relative;padding-top:56.25%;background:#222;border-radius:12px;overflow:hidden;margin:6px 0 10px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.prac .how{font-size:15px;color:var(--sub);margin:0 0 6px}
+.prow{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-weight:700;font-size:25px;line-height:1.35;font-family:Arial,"Helvetica Neue",sans-serif}
+.prow .a{flex:0 0 37%;color:var(--pink);font-size:23px}.prow .b{flex:1;display:flex;flex-wrap:wrap;gap:0 18px}
+.rec{text-align:center}
+.rec.live{position:sticky;bottom:10px;z-index:3;border:2px solid var(--pink);box-shadow:0 6px 24px rgba(36,54,92,.22)}
+.timer{font-size:32px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pink);margin-right:6px;animation:b 1s infinite}
+@keyframes b{50%{opacity:.2}}
+audio{width:100%;margin:8px 0;display:block}
+.reply{border-left:4px solid var(--line);padding:4px 0 4px 12px;margin:10px 0 0;white-space:pre-wrap}
+.reply.ok{border-color:var(--ok)}.reply.step{border-color:#D98A1F}
+.muted{color:var(--sub);font-size:14px}
+.msg{font-size:15px;color:#B3126F;margin-top:8px;text-align:left;white-space:pre-line}.msg:empty{display:none}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{flex:1;background:#fff;border:1px solid var(--line);font-size:14px;line-height:1.35;padding:6px 4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hara{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:20px 0 12px}
+.hara h2{margin-bottom:2px}
+.say{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0;text-align:left}
+.say b{color:#B3126F}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.tile{background:var(--bg);border-radius:12px;padding:8px 2px;text-align:center;font-size:13px;line-height:1.4;color:var(--sub)}
+.tile .ti{display:block;font-size:24px;line-height:1.2}.tile b{display:block;font-size:19px;color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(36,54,92,.5);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.mbox{background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:18px;text-align:center}
+.choices{display:flex;gap:8px;margin:12px 0}.choices button{flex:1;min-width:0;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 4px;font-size:13px;line-height:1.45}
+.fpic{display:inline-flex;align-items:center;justify-content:center;font-size:40px}.fpic img{width:100%;height:100%;object-fit:contain}
+.big{font-size:56px;line-height:1.15}
+.zk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.zk div{background:var(--bg);border-radius:10px;padding:6px 2px;font-size:12px;line-height:1.35}.zk div.no{opacity:.3;filter:grayscale(1)}
+.zk .e{font-size:28px;display:block}
+.note{font-size:14px;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+details{font-size:14px;color:var(--sub);text-align:left;margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+input[type=file]{font-size:14px;padding:10px}
+.pass{font-family:Arial,"Helvetica Neue",sans-serif;font-size:22px;line-height:1.75}
+.pass.pick span{border-radius:6px;cursor:pointer;padding:2px 1px}.pass span.r{background:#FDE0F0}.pass span.l{background:var(--pink);color:#fff}
+.bar{height:22px;border-radius:6px;background:#B9BEDB;min-width:4px}.bar.me{background:var(--pink)}
+.cmp{display:grid;grid-template-columns:84px 1fr 58px;gap:8px;align-items:center;font-size:15px;margin:6px 0;text-align:left}.cmp b{text-align:right}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  // LINE の中のブラウザではマイクが不安定 → Safari / Chrome へ（LINE公式のパラメータ）
+  if(/Line\//i.test(navigator.userAgent) && !/openExternalBrowser=1/.test(location.href)){ location.replace(location.origin+location.pathname+location.search+(location.search?'&':'?')+'openExternalBrowser=1'+location.hash); }
+  var EXEC="https://script.google.com/macros/s/AKfycbxfzg0bE3vYhPzl2gVGFf8BcGJjur_OQldpg5xgBy9qa_6dA7EUDy9LzS5kcNkPQCJH/exec"; window.ONSO_MIC=1;
+  function R(a,b){ this.a=a; this.b=b; }
+  R.prototype.withSuccessHandler=function(f){ return new R(f,this.b); };
+  R.prototype.withFailureHandler=function(f){ return new R(this.a,f); };
+  ['login','myHome','mySubs','submit','myAudio','rewardCatalog','pickFood','pickNakama','tLogin','tList','tAudio','tReply'].forEach(function(fn){
+    R.prototype[fn]=function(){ var me=this;
+      fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'rpc',fn:fn,args:[].slice.call(arguments)})})
+        .then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok) throw new Error(j&&j.error||'rpc'); return j.r; })
+        .then(function(x){ me.a&&me.a(x); }, function(e){ me.b&&me.b(e); }); };
+  });
+  window.google={script:{run:new R()}};
+})();
+</script>
+<main id="app"></main>
+<script>
+var AUTO_NAME = (new URLSearchParams(location.search).get('u')||''), AUTO_PW = (new URLSearchParams(location.search).get('k')||''), MODE = (new URLSearchParams(location.search).get('t')==='1'?'teacher':'member');
+var S = { name:'', pw:'', key:'', videos:[], cur:null };
+var app = document.getElementById('app');
+var $ = function(id){ return document.getElementById(id); };
+// 録音できる入口（外のページ）と見本では window.ONSO_MIC=1。Apps Script の画面の中では Google の枠がマイクを止めている
+var CAN_MIC = !!window.ONSO_MIC;
+
+function call(fn){
+  var args = Array.prototype.slice.call(arguments,1), ms = fn==='submit' ? 120000 : 60000;
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){ rej(new Error('timeout')); }, ms);
+    var r=google.script.run.withSuccessHandler(function(x){ clearTimeout(t); res(x); }).withFailureHandler(function(e){ clearTimeout(t); rej(e); });
+    r[fn].apply(r,args);
+  });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function sub(s){ return esc(s).replace(/\s{2,}/g,'　'); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return null; }
+function netErr(retry){
+  app.innerHTML='<div class="card"><h2>つながりませんでした</h2><p class="muted">電波を確かめて、もう一度押してください。録った音は、この端末に残っています。</p><button class="btn" id="rt">もう一度</button></div>';
+  $('rt').onclick=retry;
+}
+function tagOf(v){
+  if(!v.pub) return '<span class="tag">準備中</span>';
+  if(!v.open) return '<span class="tag">🔒</span>';
+  if(v.state==='none') return '<span class="tag now">録音する</span>';
+  if(v.state==='wait') return '<span class="tag">提出ずみ</span>';
+  return '<span class="tag '+v.state+'">返事あり</span>';
+}
+
+/* ===== 受講する先生 ===== */
+function viewLogin(msg){
+  app.innerHTML =
+    '<h1>英語よみかき指導のための<br>音素講座</h1><p class="lead">Let\'s practice を読んで、録音を出すページです</p>'+
+    '<div class="card"><label for="nm">お名前</label><input id="nm" autocomplete="name">'+
+    '<label for="pw">合言葉</label><input id="pw" type="password" autocomplete="current-password">'+
+    '<div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>'+
+    '<p class="note">出した録音を聞くのは、ひろみ先生だけです。ほかの受講者には見えません。</p>';
+  var go=function(){ $('go').disabled=true; doLogin($('nm').value,$('pw').value); };
+  $('go').onclick=go; $('pw').onkeydown=function(e){ if(e.key==='Enter') go(); };
+}
+function doLogin(n,p){
+  call('login',n,p).then(function(r){
+    if(!r.ok){ ls('onso_login',null); viewLogin('お名前か合言葉がちがうようです。もう一度お確かめください。'); return; }
+    S.name=r.name; S.pw=p; ls('onso_login', JSON.stringify({n:S.name,p:p})); try{ if(/[?&]k=/.test(location.search)) history.replaceState(null,'',location.pathname); }catch(e){}
+    viewHome();
+  }).catch(function(){ if(S.name||ls('onso_login')) netErr(function(){ doLogin(n,p); }); else viewLogin('つながりませんでした。電波を確かめて、もう一度お試しください。'); });
+}
+function viewHome(){
+  S.cur=null;
+  app.innerHTML='<p class="muted">読み込み中…</p>';
+  call('myHome',S.name,S.pw).then(function(r){
+    if(!r.ok){ viewLogin(); return; }
+    S.videos=r.videos; S.rw=r.rw;
+    var done=r.videos.filter(function(v){return v.state!=='none';}).length, unread=r.videos.filter(function(v){return v.unread;});
+    var next=r.videos.filter(function(v){return v.open&&v.state==='none';})[0];
+    var h='<h1>'+esc(S.name)+' さん</h1><p class="lead">動画を見たら、最後の Let\'s practice を録音して出してください。1つ出すと、次の回が開きます。<br><b>提出 '+done+' / '+r.videos.length+'</b></p>';
+    if(unread.length) h+='<button class="btn pink" id="urB" style="margin-bottom:12px">💌 ひろみ先生の返事を見る（動画'+unread[0].no+'）</button>';
+    r.videos.forEach(function(v){
+      h+='<button class="card vid'+(v.open?'':' closed')+(next&&next.no===v.no?' next':'')+'" data-no="'+v.no+'"'+(v.open?'':' disabled')+'><span class="no">'+v.no+'</span>'+
+         '<span class="t"><b>'+esc(v.title)+'</b><small>'+sub(v.sub)+'</small></span>'+tagOf(v)+'</button>';
+    });
+    h+=haraHtml(r.rw)+'<button class="btn line" id="out" style="margin-top:8px">ログアウト</button>';
+    app.innerHTML=h;
+    app.querySelectorAll('.vid').forEach(function(el){
+      el.onclick=function(){ var v=S.videos.filter(function(x){return x.no==el.dataset.no;})[0]; if(v&&v.open) viewVideo(v); };
+    });
+    if($('urB')) $('urB').onclick=function(){ viewVideo(unread[0], true); };
+    bindHara();
+    $('out').onclick=function(){ ls('onso_login',null); S={name:'',pw:'',videos:[]}; viewLogin(); };
+  }).catch(function(){ netErr(viewHome); });
+}
+function embed(url){
+  if(!url) return '';
+  var m=url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  if(m) return '<div class="video"><iframe src="https://www.youtube.com/embed/'+m[1]+'?rel=0" title="講座の動画" allowfullscreen></iframe></div>';
+  if(!/^https:\/\//.test(url)) return '';
+  return '<a class="btn line" style="text-align:center;text-decoration:none;margin:6px 0 10px;padding:12px" href="'+esc(url)+'" target="_blank" rel="noopener">▶ 会員サイトで動画を見る</a>';
+}
+function pracHtml(k){
+  var L=String(k||'').split('\n').filter(function(x){return x.trim();}), how=L.length&&L[0].indexOf('｜')<0?L.shift():'';
+  return '<div class="card prac"><h2>Let\'s practice</h2><p class="how">'+esc(how)+'</p>'+L.map(function(x){
+    var p=x.split('｜'); if(p.length<2) return '<p>'+esc(x)+'</p>';
+    return '<div class="prow"><span class="a">'+esc(p[0])+'</span><span class="b">'+p[1].split(/\s{2,}/).map(function(w){return '<span>'+esc(w)+'</span>';}).join('')+'</span></div>';
+  }).join('')+'</div>';
+}
+function viewVideo(v, toReply){
+  S.cur=v; R.blob=null;
+  app.innerHTML=
+    '<button class="back" id="bk">← 一覧へ</button>'+
+    '<h1>'+v.no+'. '+esc(v.title)+'</h1><p class="lead">'+sub(v.sub)+'</p>'+
+    embed(v.url)+pracHtml(v.kadai)+
+    '<div class="card rec" id="recBox"></div><div id="mine"></div>';
+  $('bk').onclick=function(){ stopRec(); viewHome(); };
+  window.scrollTo(0,0);
+  recIdle();
+  draftGet(v.no).then(function(d){
+    if(!d||!S.cur||S.cur.no!==v.no||R.rec&&R.rec.state==='recording') return;
+    R.blob=new Blob([d.buf],{type:d.mime}); R.sec=d.sec; R.rid=d.rid; recReview('まだ出していない録音が残っています。');
+  });
+  loadMine(toReply);
+}
+function replyHtml(s, who){
+  if(!s.reply) return who?'<div class="muted" style="margin-top:6px">ひろみ先生が聞きます。返事がある時は、ここに出ます。</div>':'';
+  var ok=s.reply==='⭕';
+  return '<div class="reply '+(ok?'ok':'step')+'"><b>'+(ok?'⭕ このままで大丈夫です':'👣 次の一歩')+'</b>'+(s.note?'\n'+esc(s.note):'')+'<div class="muted">'+(who?'ひろみ先生・':'')+esc(s.replyAt)+(!who&&s.seen?'・本人が見ました':'')+'</div></div>';
+}
+function loadMine(scroll){
+  var box=$('mine'), no=S.cur&&S.cur.no; if(!box) return;
+  call('mySubs',S.name,S.pw,no).then(function(r){
+    if(!S.cur||S.cur.no!==no||!$('mine')) return;
+    if(!r.ok||!r.subs.length){ box.innerHTML=''; return; }
+    var h='<h2 style="margin-top:18px">出した録音</h2>';
+    r.subs.forEach(function(s){
+      h+='<div class="card"><div class="muted">'+esc(s.at)+(s.sec?'・'+s.sec+'秒':'')+'</div>'+replyHtml(s,true)+
+         '<button class="btn line" data-play="'+esc(s.id)+'" style="margin-top:10px">▶ 自分の録音を聞く</button><div data-slot></div></div>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('[data-play]').forEach(function(b){ b.onclick=function(){ playInto(b, function(){ return call('myAudio',S.name,S.pw,b.dataset.play); }, b.nextSibling); }; });
+    if(scroll) box.scrollIntoView({behavior:'smooth'});
+  }).catch(function(){ box.innerHTML='<div class="card muted">出した録音を読み込めませんでした。<button class="btn line" id="mr" style="margin-top:8px">もう一度読み込む</button></div>'; $('mr').onclick=function(){ loadMine(); }; });
+}
+function playInto(btn, get, slot, then){
+  var lab=btn.textContent; btn.disabled=true; btn.textContent='読み込み中…';
+  var ng=function(){ btn.disabled=false; btn.textContent='聞けませんでした。もう一度押してください'; setTimeout(function(){ btn.textContent=lab; },4000); };
+  get().then(function(r){
+    if(!r.ok) return ng();
+    var bin=atob(r.b64), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    slot.innerHTML='<audio controls autoplay src="'+URL.createObjectURL(new Blob([u],{type:r.mime}))+'"></audio>'; btn.style.display='none'; then&&then();
+  }).catch(ng);
+}
+
+/* ===== はらぺこ音読タイムの体験 ===== */
+var CAT=null, FOOD_IMG='https://araenglishlesson2020-rgb.github.io/ondoku-check/foods/';
+function cat(cb){ if(CAT) return cb(CAT); call('rewardCatalog').then(function(c){ CAT=c; cb(c); }).catch(function(){ modal('<h2>つながりませんでした</h2><p class="muted">電波を確かめて、もう一度お試しください。</p>'); }); }
+function foodOf(id){ return (CAT.foods.filter(function(f){return f[0]===id;})[0])||[id,'🍽️',id,'']; }
+function nakOf(e){ return (CAT.nakama.filter(function(x){return x[0]===e;})[0])||[e,'']; }
+function foodPic(f,size){ return '<span class="fpic" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.75)+'px"><img src="'+FOOD_IMG+f[0]+'.png" alt="" onerror="this.parentNode.textContent=\''+f[1]+'\'"></span>'; }
+function cnt(o){ return Object.keys(o).length; }
+function haraHtml(rw){
+  return '<section class="hara"><h2>『はらぺこ音読タイム』を体験</h2><p class="muted" style="margin:0">生徒がおうちで使っている音読アプリの一部です。</p>'+
+    '<div class="tiles"><button class="tile" id="tlW"><span class="ti">'+rw.stage+'</span><b>'+rw.totalDays+'</b>録音した日</button>'+
+    '<button class="tile" id="tlF"><span class="ti">🌍</span><b>'+cnt(rw.foods)+'</b>ごちそう</button>'+
+    '<button class="tile" id="tlN"><span class="ti">🌳</span><b>'+cnt(rw.nakama)+'</b>なかま</button>'+
+    '<button class="tile" id="tlR"><span class="ti">📼</span><b>'+rw.recN+'</b>録音</button></div>'+
+    (rw.fpend?'<button class="btn pink" id="fpB">🌍 ごちそうを選ぶ（'+rw.fpend+'）</button>':'')+
+    (rw.npend?'<button class="btn pink" id="npB">🐾 なかまを選ぶ（'+rw.npend+'）</button>':'')+
+    '<button class="btn line" id="onB">⏱️ 1分音読をやってみる</button></section>';
+}
+function bindHara(){
+  $('tlW').onclick=function(){ modal('<div class="big">'+S.rw.stage+'</div><h2>録音した日 '+S.rw.totalDays+'日</h2><p class="muted">今週は '+S.rw.week+'日。出した日が1日で🐛、2日で🫛、3日で🦋に育ちます。</p>'+say('読んだ日が増えると、あおむしが育ちます。量より「今日も開いた」が目に見えるようにしています。')); };
+  $('tlN').onclick=function(){ cat(showNakamaZukan); };
+  $('tlF').onclick=function(){ cat(showFoodZukan); };
+  $('tlR').onclick=function(){ modal('<div class="big">📼</div><h2>出した録音 '+S.rw.recN+'本</h2><p class="muted">返事が届いた録音は '+S.rw.okN+'本。それぞれの回を開くと、自分の録音と返事を聞き直せます。</p>'); };
+  if($('npB')) $('npB').onclick=showNakamaPick;
+  if($('fpB')) $('fpB').onclick=showFoodPick;
+  $('onB').onclick=viewReadList;
+}
+function say(t){ return '<p class="say"><b>生徒はこう使っています</b><br>'+t+'</p>'; }
+function modal(html, keep){
+  var m=document.createElement('div'); m.className='modal';
+  m.innerHTML='<div class="mbox" role="dialog" aria-modal="true">'+html+'<button class="btn line" data-close style="margin-top:12px">閉じる</button></div>';
+  document.body.appendChild(m);
+  var cl=function(){ m.remove(); if(!keep&&m.dirty&&$('tlW')) viewHome(); };
+  m.querySelector('[data-close]').onclick=cl; m.onclick=function(e){ if(e.target===m) cl(); };
+  return m;
+}
+function pick(m, sel, fn, arg, done){
+  m.querySelectorAll(sel).forEach(function(b){ b.onclick=function(){
+    m.querySelectorAll(sel).forEach(function(x){x.disabled=true;});
+    call(fn,S.name,S.pw,b.dataset[arg]).then(function(r){ m.remove(); if(!r.ok){ if($('tlW')) viewHome(); return; } S.rw=r.rw; done(b.dataset[arg],r).dirty=true; })
+    .catch(function(){ m.querySelectorAll(sel).forEach(function(x){x.disabled=false;}); var e=m.querySelector('.msg'); if(e) e.textContent='つながりませんでした。もう一度選んでください。'; });
+  }; });
+}
+function showFoodPick(){
+  cat(function(){
+    var rw=S.rw; if(!rw||!rw.fpend) return;
+    var h='<div class="big">🌍</div><h2>世界のごちそうを1つ選ぶ</h2><p class="muted">録音を1本出すごとに、1つ選べます。</p><div class="choices">';
+    rw.fch.forEach(function(id){ var f=foodOf(id); h+='<button data-f="'+id+'">'+foodPic(f,64)+'<br><b>'+esc(f[2])+'</b><br>'+esc(f[3])+(rw.foods[id]?'<br>おかわり':'')+'</button>'; });
+    pick(modal(h+'</div><div class="msg"></div>'), '[data-f]', 'pickFood', 'f', function(id,r){
+      var f=foodOf(id);
+      return modal('<div>'+foodPic(f,120)+'</div><h2>'+(r.again?'おかわり ×'+r.n:'ごちそうが増えました')+'</h2><p><b>'+esc(f[2])+'</b><br>'+esc(f[3])+'</p>'+say('お話を読んだ回数と録音を合わせて3回で、ごちそうを1つ選べます。「もう1回読もう」のきっかけにしています。'));
+    });
+  });
+}
+function showNakamaPick(){
+  cat(function(){
+    var rw=S.rw; if(!rw||!rw.npend) return;
+    var h='<div class="big">🐾</div><h2>なかまを1ぴき選ぶ</h2><p class="muted">録音を出した日と、返事が届いた時に選べます。</p><div class="choices">';
+    rw.nch.forEach(function(e){ h+='<button data-n="'+e+'"><span style="font-size:44px;line-height:1.3">'+e+'</span><br><b>'+esc(nakOf(e)[1])+'</b></button>'; });
+    pick(modal(h+'</div><div class="msg"></div>'), '[data-n]', 'pickNakama', 'n', function(e){
+      return modal('<div class="big">'+e+'</div><h2>'+esc(nakOf(e)[1])+'が、なかまになりました</h2>');
+    });
+  });
+}
+function showFoodZukan(){
+  var own=S.rw.foods, h='<div class="big">🌍</div><h2>世界のごちそう '+cnt(own)+' / '+CAT.foods.length+'</h2><p class="muted">録音を1本出すごとに、1つ選べます。</p><div class="zk">';
+  CAT.foods.slice().sort(function(a,b){ return (own[b[0]]?1:0)-(own[a[0]]?1:0); }).forEach(function(f){ var n=own[f[0]]; h+='<div class="'+(n?'':'no')+'">'+(n?foodPic(f,40):'<span class="e">'+f[1]+'</span>')+'<br>'+(n?esc(f[2])+(n>1?' ×'+n:''):'？')+'</div>'; });
+  modal(h+'</div>');
+}
+function showNakamaZukan(){
+  var own=S.rw.nakama, h='<div class="big">🌳</div><h2>なかま '+cnt(own)+' / '+CAT.nakama.length+'</h2><p class="muted">録音を出した日ごとに1ぴき。返事が届くと、もう1ぴき。</p>';
+  CAT.areas.forEach(function(a,i){
+    h+='<h3 style="font-size:15px;margin:12px 0 0;text-align:left">'+esc(a)+'</h3><div class="zk">';
+    CAT.nakama.slice(i*8,i*8+8).forEach(function(x){ var n=own[x[0]]; h+='<div class="'+(n?'':'no')+'"><span class="e">'+x[0]+'</span>'+(n?esc(x[1])+(n>1?' ×'+n:''):'？')+'</div>'; });
+    h+='</div>';
+  });
+  modal(h);
+}
+
+/* ===== ⏱️ 1分音読（録音しない・語数はこの端末にだけ残る）。英文は講座のために書いたもの ===== */
+var PASS=[
+ {id:'a',t:'Pip the Pup',s:'短母音・破裂音・鼻音（動画2〜4）',x:"Pip is a pup. Pip has a big red bed. Dad sits on the bed. The bed dips. Pip gets mad. Pip tugs at the rug and digs at the mat. Dad gets up. Pip hops on the bed and naps. A bug gets on Pip. It is a big black bug. Pip jumps up! The bug hops off the bed. Pip runs. The bug runs. Pip bumps into Dad. Dad has a cup of milk. The cup tips. The milk is on Dad, the rug, and the bug. Dad gets a mop. Pip gets a hug. The bug gets a bit of milk. Pip cannot nap on a wet bed. Pip naps on Dad."},
+ {id:'b',t:'The Fish Shop',s:'摩擦音・半母音・流音・鼻音（動画4〜7）',x:"Beth has a fish shop on a hill. She sells fresh fish and thick chips. This is Seth. Seth is a thin red fox. He wishes for a fish, but he has no cash. \u201cI can sing for a fish,\u201d said Seth. He sang a long song. Then a moth sang with him. Six ducks and ten hens ran to the shop. What a crush! Beth had to ring the bell. \u201cThanks, Seth,\u201d she said. \u201cThis is the best rush yet.\u201d She gave him a big dish of fish and chips. Seth sat on a bench in the sun. The moth sat on his leg. \u201cYum,\u201d said Seth. \u201cThis is a lot of fish.\u201d Then he split it with the moth, the ducks, and the hens."},
+ {id:'c',t:'The Boat Ride',s:'長母音・そのほかの母音・r音化母音（動画8〜10）',x:"Kate rode her bike home at night. The road was dark, but the moon was bright. Then a tire went flat. \u201cOh no,\u201d said Kate. \u201cI must hike home in the rain.\u201d A small light came down the lane. It was Joan with her boat on a cart. \u201cWhy do you have a boat?\u201d said Kate. \u201cLook at the road,\u201d said Joan. The rain came down and down. Soon the street was a stream. Kate put the bike in the boat, and the girls rowed by the trees. An owl sat on a post and gave a loud hoot. They made it home at nine. Mom gave them hot corn soup and toast. \u201cHow was the bike ride?\u201d said Mom. Kate smiled. \u201cIt was a fine boat ride.\u201d"}
+];
+function words(p){ return p.x.split(' '); }
+function hist(id,v){ var k='onso_read_'+S.name, o={}; try{o=JSON.parse(ls(k)||'{}')||{};}catch(e){} if(v){ o[id]=(o[id]||[]).concat(v).slice(-30); ls(k,JSON.stringify(o)); } return o[id]||[]; }
+var RD={t:null};
+function viewReadList(){
+  clearInterval(RD.t); S.cur=null;
+  var h='<button class="back" id="bk">← 一覧へ</button><h1>⏱️ 1分音読</h1><p class="lead">1分間に何語読めるかを計って、前の自分と比べます。録音はしません。語数は、この端末にだけ残ります。</p>';
+  PASS.forEach(function(p){ var a=hist(p.id), l=a[a.length-1];
+    h+='<button class="card vid" data-p="'+p.id+'"><span class="t"><b>'+p.t+'</b><small>'+p.s+'・'+words(p).length+'語</small></span><span class="tag'+(l?' now':'')+'">'+(l?'前回 '+l+'語':'まだ')+'</span></button>'; });
+  app.innerHTML=h+'<div class="hara" style="margin-top:8px">'+say('録音を出すと「1分間に約◯語」が画面に出ます。比べる相手は、ほかの子ではなく、前の自分です。')+'</div>';
+  $('bk').onclick=viewHome; window.scrollTo(0,0);
+  app.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ viewRead(PASS.filter(function(p){return p.id===b.dataset.p;})[0]); }; });
+}
+function viewRead(p){
+  clearInterval(RD.t);
+  var W=words(p), span=W.map(function(w,i){ return '<span data-i="'+i+'">'+esc(w)+'</span>'; }).join(' ');
+  app.innerHTML='<button class="back" id="bk">← 1分音読へ</button><h1>'+p.t+'</h1><p class="lead" id="ld">「スタート」で英文が出ます。声に出して読んでください。1分たつと止まります。</p>'+
+    '<div class="card pass" id="ps" style="display:none">'+span+'</div><div class="card rec" id="rb"><button class="btn pink" id="st">スタート</button></div>';
+  $('bk').onclick=viewReadList; window.scrollTo(0,0);
+  $('st').onclick=function(){
+    var t0=Date.now(); $('ps').style.display='block'; $('ld').textContent='声に出して読みます。';
+    $('rb').className='card rec live'; $('rb').innerHTML='<div class="row" style="align-items:center"><div class="timer" id="tm">60</div><button class="btn" id="fin" disabled>最後まで読んだ</button></div>';
+    $('fin').onclick=function(){ var s=(Date.now()-t0)/1000; clearInterval(RD.t); result(W.length, s); };
+    RD.t=setInterval(function(){
+      var s=(Date.now()-t0)/1000, tm=$('tm'); if(!tm){ clearInterval(RD.t); return; }
+      tm.textContent=Math.max(0,Math.ceil(60-s)); if(s>=10) $('fin').disabled=false;
+      if(s>=60){ clearInterval(RD.t); choose(); }
+    },200);
+  };
+  function choose(){
+    $('ld').innerHTML='<b>1分たちました。最後に読んだ単語を押してください。</b>'; $('ps').classList.add('pick');
+    $('rb').innerHTML='<div class="muted">どこまで読めたかを数えます</div><button class="btn pink" id="okc" style="margin-top:8px" disabled>単語を押してください</button>';
+    var n=0; window.scrollTo({top:0,behavior:'smooth'});
+    $('ps').onclick=function(e){ var i=e.target.dataset&&e.target.dataset.i; if(i==null) return; n=Number(i)+1;
+      $('ps').querySelectorAll('span').forEach(function(x,k){ x.className=k===n-1?'l':k<n?'r':''; });
+      $('okc').disabled=false; $('okc').textContent='ここまで（'+n+'語）'; };
+    $('okc').onclick=function(){ result(n,60); };
+  }
+  function result(n, sec){
+    var w=Math.round(n/sec*60), a=hist(p.id), prev=a[a.length-1], best=Math.max.apply(null,a.concat(w)), mx=Math.max(w,prev||0,best,1);
+    hist(p.id,w);
+    var line=function(l,v,me){ return '<div class="cmp"><span>'+l+'</span><div class="bar'+(me?' me':'')+'" style="width:'+Math.round(v/mx*100)+'%"></div><b>'+v+'語</b></div>'; };
+    app.innerHTML='<button class="back" id="bk">← 1分音読へ</button><h1>'+p.t+'</h1>'+
+      '<div class="card rec"><div class="muted">1分間に</div><div style="font-size:44px;font-weight:700;line-height:1.3" id="wpm">'+w+'語</div><div class="muted">'+(sec<60?Math.round(sec)+'秒で '+n+'語を読み終えました':'')+'</div>'+
+      '<div style="margin-top:12px">'+(prev?line('前の自分',prev)+line('今日',w,1)+line('自己ベスト',best):line('今日',w,1))+'</div>'+
+      '<p style="margin:10px 0 0">'+(!prev?'最初の記録です。次は、この記録と比べられます。':w>prev?'前の自分より、1分間に '+(w-prev)+'語 多く読めました。':w===prev?'前の自分と同じ速さでした。':'前の自分は '+prev+'語でした。')+'</p></div>'+
+      '<button class="btn pink" id="ag">もう一度読む</button><button class="btn line" id="ls">ほかの英文を選ぶ</button><div class="hara">'+
+      say('同じお話を何度か読んで、前の自分と比べます。つまずいた音が分かれば、次に練習する音も見えます。')+'</div>';
+    $('bk').onclick=$('ls').onclick=viewReadList; $('ag').onclick=function(){ viewRead(p); }; window.scrollTo(0,0);
+  }
+}
+
+/* ===== 録った音を、出し終わるまで この端末にとっておく（IndexedDB） ===== */
+function dbx(mode, fn){ return new Promise(function(res,rej){
+  var q=indexedDB.open('onso_drafts',1); q.onupgradeneeded=function(){ q.result.createObjectStore('d'); }; q.onerror=function(){ rej(q.error); };
+  q.onsuccess=function(){ var db=q.result, tx=db.transaction('d',mode), r=fn(tx.objectStore('d'));
+    tx.oncomplete=function(){ db.close(); res(r&&r.result); }; tx.onerror=tx.onabort=function(){ db.close(); rej(tx.error); }; }; }); }
+function dkey(no){ return S.name+'|'+no; }
+function draftPut(no,blob,sec,rid){ var k=dkey(no); return new Response(blob).arrayBuffer().then(function(buf){ return dbx('readwrite',function(s){ s.put({buf:buf,mime:blob.type,sec:sec,rid:rid},k); }); }); }
+function draftGet(no){ return Promise.resolve().then(function(){ return dbx('readonly',function(s){ return s.get(dkey(no)); }); }).catch(function(){ return null; }); }
+function draftDel(no){ return Promise.resolve().then(function(){ return dbx('readwrite',function(s){ s['delete'](dkey(no)); }); }).catch(function(){}); }
+
+/* ===== 録音 ===== */
+var R = { rec:null, chunks:[], stream:null, t0:0, timer:null, blob:null, sec:0, rid:'' }, MAXSEC = 90;
+function newRid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); }
+function pickMime(){ // iPhone の Safari＝mp4（AAC）。Chrome も mp4 が使えればそろえ、だめなら webm
+  var c=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];
+  for(var i=0;i<c.length;i++){ try{ if(MediaRecorder.isTypeSupported(c[i])) return c[i]; }catch(e){} }
+  return '';
+}
+function micHelp(e){
+  var n=e&&e.name;
+  if(!CAN_MIC) return 'この画面では、マイクが使えません。録音用のページから開いてください。';
+  if(/Line\//i.test(navigator.userAgent)) return 'LINEの中では、マイクが使えないことがあります。Safari か Chrome で開いてください。';
+  if(n==='NotAllowedError'||n==='SecurityError') return 'マイクが「許可」になっていません。\niPhone：アドレスバーの「ぁあ」などのページ設定 → Webサイトの設定 → マイク → 許可\nパソコン・Android：アドレスバーの左のマーク → マイク → 許可\nそのあと、もう一度「録音をはじめる」を押してください。';
+  if(n==='NotFoundError') return 'マイクが見つかりません。マイクやイヤホンのつなぎ方を確かめてください。';
+  if(n==='NotReadableError') return 'ほかのアプリがマイクを使っているようです。通話などを終えてから、もう一度押してください。';
+  return 'この画面では録音できませんでした。Safari か Chrome の新しい版で開いてください。';
+}
+function recIdle(){
+  var b=$('recBox'); if(!b) return;
+  b.className='card rec';
+  b.innerHTML='<h2>読んだ声を録音する</h2><p class="muted" style="margin:0 0 8px">30〜60秒ほど。90秒で止まります。<br>出す前に、聞き直しも録り直しもできます。</p>'+
+    (CAN_MIC?'<button class="btn pink" id="rs">● 録音をはじめる</button>':'<p class="note" style="text-align:left">この画面では録音できません。録音用のページから開くか、下から録音ずみのファイルを選んでください。</p>')+
+    '<div class="msg" id="rm" role="alert"></div>'+
+    (window.ONSO_DEMO?'<button class="btn line" id="fake" style="margin-top:8px">仮の音で試す（見本だけ）</button>':'')+
+    '<details'+(CAN_MIC?'':' open')+'><summary>録音できない時：音のファイルを選ぶ</summary>スマホの録音アプリで録って「ファイル」に保存したものを、ここで選べます。<input type="file" id="fl" accept="audio/*,.m4a,.mp3" aria-label="音のファイル"></details>';
+  if($('rs')) $('rs').onclick=startRec;
+  if($('fake')) $('fake').onclick=function(){ window.ONSO_DEMO.fake(function(bl){ gotBlob(bl,3,S.cur.no,newRid()); }); };
+  $('fl').onchange=function(){
+    var f=this.files[0]; if(!f) return;
+    if(f.size>6*1024*1024){ $('rm').textContent='ファイルが大きすぎます。90秒までの録音を選んでください。'; return; }
+    if(f.type&&!/^(audio|video)\//.test(f.type)){ $('rm').textContent='音のファイルを選んでください。'; return; }
+    var no=S.cur.no, bl=f.type?f:new Blob([f],{type:'audio/mp4'}), a=new Audio(), once=false;
+    var go=function(){ if(once) return; once=true; gotBlob(bl, isFinite(a.duration)?Math.round(a.duration):0, no, newRid()); };
+    a.onloadedmetadata=go; a.onerror=go; setTimeout(go,3000); a.src=URL.createObjectURL(bl);
+  };
+}
+function gotBlob(blob,sec,no,rid){
+  var put=draftPut(no,blob,sec,rid).then(function(){ return true; }).catch(function(){ return false; });
+  if(!S.cur||S.cur.no!==no) return;
+  R.blob=blob; R.sec=sec; R.rid=rid; recReview(R.why||''); R.why='';
+  put.then(function(ok){ if(!ok&&$('rm')&&R.blob===blob) $('rm').textContent='この端末には録音を残せませんでした。出し終わるまで、この画面を閉じないでください。'; });
+}
+function startRec(){
+  var b0=$('rs'), no=S.cur.no; b0.disabled=true; $('rm').textContent='';
+  var fail=function(e){ if($('rm')) $('rm').textContent=micHelp(e); if($('rs')) $('rs').disabled=false; };
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ fail(); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    if(!S.cur||S.cur.no!==no){ st.getTracks().forEach(function(t){t.stop();}); return; }
+    var chunks=[], mime=pickMime(), opt={audioBitsPerSecond:64000}, rec, rid=newRid(); if(mime) opt.mimeType=mime;
+    try{ rec=new MediaRecorder(st,opt); }catch(e){ rec=new MediaRecorder(st); }
+    R.rec=rec; R.stream=st; R.t0=Date.now();
+    var over=function(){ if(Date.now()-R.t0>=MAXSEC*1000) stopRec('90秒になったので、止めました。'); };
+    rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); over(); };
+    rec.onstop=function(){
+      clearInterval(R.timer); st.getTracks().forEach(function(t){t.stop();});
+      var sec=Math.min(MAXSEC,Math.round((Date.now()-R.t0)/1000)), bl=new Blob(chunks,{type:rec.mimeType||mime||'audio/mp4'});
+      if(!bl.size){ recIdle(); if($('rm')) $('rm').textContent='音が入りませんでした。もう一度録音してください。'; return; }
+      gotBlob(bl,sec,no,rid);
+    };
+    rec.start(1000);
+    var b=$('recBox'); b.className='card rec live';
+    b.innerHTML='<div class="row" style="align-items:center"><div><span class="dot"></span>録音中<div class="timer" id="tm">0:00</div></div><button class="btn" id="rst">■ 止める</button></div>';
+    $('rst').onclick=function(){ stopRec(); };
+    R.timer=setInterval(function(){
+      var s=Math.floor((Date.now()-R.t0)/1000), t=$('tm'); if(t) t.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2); over();
+    },250);
+  }).catch(fail);
+}
+function stopRec(why){ clearInterval(R.timer); if(R.rec&&R.rec.state!=='inactive'){ R.why=why||''; R.rec.stop(); } }
+// 画面が消えた・別のアプリに移った時は、そこまでを残して止める（iPhone で時間の上限がきかなくなるため）
+document.addEventListener('visibilitychange',function(){ if(document.hidden) stopRec('画面が切りかわったので、そこまでを残しました。'); });
+window.addEventListener('pagehide',function(){ stopRec(); });
+
+function recReview(why){
+  var b=$('recBox'); if(!b) return;
+  var blob=R.blob, sec=R.sec, rid=R.rid, no=S.cur.no;
+  b.className='card rec';
+  b.innerHTML='<h2>聞いてみる'+(sec?'（'+sec+'秒）':'')+'</h2>'+(why?'<p class="muted" style="margin:0">'+esc(why)+'</p>':'')+'<audio controls src="'+URL.createObjectURL(blob)+'"></audio>'+
+    '<div class="row"><button class="btn line" id="again">録り直す</button><button class="btn pink" id="send">出す</button></div><div class="msg" id="rm" role="alert"></div>';
+  $('again').onclick=recIdle;
+  $('send').onclick=function(){
+    var me=this; me.disabled=true; $('again').disabled=true; me.textContent='送っています…'; $('rm').textContent='';
+    var ng=function(t){ if(!$('send')||S.cur&&S.cur.no!==no) return; $('rm').textContent=t; $('send').disabled=false; $('send').textContent='もう一度出す'; $('again').disabled=false; };
+    var fr=new FileReader();
+    fr.onerror=function(){ ng('録音を読み取れませんでした。もう一度「出す」を押してください。'); };
+    fr.onload=function(){
+      call('submit',S.name,S.pw,no,String(fr.result).split(',')[1],blob.type,sec,rid).then(function(r){
+        if(!r.ok){ ng(r.error==='big'?'録音が長すぎました。90秒までで録り直してください。':r.error==='login'?'合言葉を確かめられませんでした。一覧へ戻り、入り直してください。録音はこの端末に残っています。':'送れませんでした。録音はこの端末に残っています。もう一度「出す」を押してください。'); return; }
+        draftDel(no); if(S.cur&&S.cur.no===no) sent(no);
+      }).catch(function(){ ng('送れませんでした。録音はこの端末に残っています。\n電波のよい所で、もう一度「出す」を押してください。'); });
+    };
+    fr.readAsDataURL(blob);
+  };
+}
+function sent(no){
+  var b=$('recBox'), first=S.cur.state==='none', nx=S.videos.filter(function(v){return v.no===no+1;})[0];
+  R.blob=null; S.cur.state='wait';
+  b.innerHTML='<h2>録音を受け取りました</h2><p class="muted" style="margin:0 0 10px">ひろみ先生が聞きます。'+(first&&nx&&nx.pub?'<br>次の「'+nx.no+'. '+esc(nx.title)+'」が開きました。':'')+'</p>'+
+    '<button class="btn pink" id="fdNow">🌍 ごちそうを1つ選ぶ</button>'+(nx&&nx.pub?'<button class="btn" id="nxB">次の回へ進む</button>':'')+'<button class="btn line" id="more">もう一度録音する</button>';
+  $('more').onclick=recIdle;
+  $('fdNow').onclick=function(){ var me=this; me.disabled=true; fresh().then(function(){ me.style.display='none'; showFoodPick(); }).catch(function(){ me.disabled=false; }); };
+  if($('nxB')) $('nxB').onclick=function(){ var me=this; me.disabled=true; fresh().then(function(){ var v=S.videos.filter(function(x){return x.no===no+1;})[0]; if(v&&v.open) viewVideo(v); else viewHome(); }).catch(function(){ me.disabled=false; }); };
+  loadMine();
+}
+function fresh(){ return call('myHome',S.name,S.pw).then(function(r){ if(!r.ok) throw 0; S.rw=r.rw; S.videos=r.videos; }); }
+
+/* ===== ひろみ先生 ===== */
+var T = { only:'all' };
+function viewTLogin(msg){
+  app.innerHTML='<h1>音素講座｜先生用</h1><p class="lead">届いた録音を聞いて、返事をします</p>'+
+    '<div class="card"><label for="tk">先生用の合言葉</label><input id="tk" type="password"><div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>';
+  $('go').onclick=function(){ this.disabled=true; tIn($('tk').value); };
+}
+function tIn(k){ call('tLogin',k).then(function(r){ if(!r.ok){ ls('onso_t',null); viewTLogin('合言葉がちがうようです。'); return; } S.key=k; ls('onso_t',k); viewTList(); }).catch(function(){ netErr(function(){ tIn(k); }); }); }
+function viewTList(y){
+  if(y==null) app.innerHTML='<p class="muted">読み込み中…</p>';
+  call('tList',S.key,T.only).then(function(r){
+    if(!r.ok){ viewTLogin(); return; }
+    var tab=function(k,t){ return '<button data-o="'+k+'" class="'+(T.only===k?'on':'')+'">'+t+'</button>'; };
+    var h='<h1>届いた録音</h1><p class="lead">新しい順に並んでいます</p><div class="tabs">'+tab('all','すべて<br>'+r.total)+tab('new','聞いていない<br>'+r.newN)+tab('wait','返事していない<br>'+r.waitN)+'</div>';
+    if(!r.list.length) h+='<div class="card muted">ありません</div>';
+    r.list.forEach(function(s){
+      h+='<div class="card" data-id="'+esc(s.id)+'"'+(s.heard?'':' style="border:2px solid var(--pink)"')+'><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:18px">'+esc(s.name)+'</b>'+
+         '<span data-st class="tag '+(s.reply?'ok':s.heard?'':'now')+'">'+(s.reply?'返事ずみ':s.heard?'聞いた':'まだ聞いていない')+'</span></div>'+
+         '<div class="muted">動画'+s.no+' '+esc(s.title)+'・'+esc(s.at)+(s.sec?'・'+s.sec+'秒':'')+'</div>'+
+         '<button class="btn line" data-play style="margin-top:8px">▶ 聞く</button><div data-slot></div>'+replyHtml(s)+
+         '<button class="btn line" data-re style="margin-top:8px'+(s.reply?'':';display:none')+'">返事を書きかえる</button>'+
+         '<div data-form style="margin-top:8px'+(s.reply?';display:none':'')+'"><textarea rows="3" aria-label="返事のひとこと" placeholder="ひとこと（なくても送れます）&#10;例）/θ/ は、舌先を上の歯に軽く当てて、息だけで">'+esc(s.note)+'</textarea>'+
+         '<div class="row" style="margin-top:6px"><button class="btn" data-k="⭕" style="background:var(--ok)">⭕ このままで</button><button class="btn line" data-k="次の一歩">👣 次の一歩</button></div><div class="msg"></div></div></div>';
+    });
+    app.innerHTML=h+'<p class="note">返事は、したい時だけで大丈夫です。受講者がアプリを開いた時に出ます（LINEやメールは送りません）。</p><button class="btn line" id="rl">新しく届いたか見る</button>';
+    if(y!=null) window.scrollTo(0,y);
+    $('rl').onclick=function(){ viewTList(); };
+    app.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){ T.only=b.dataset.o; viewTList(); }; });
+    app.querySelectorAll('[data-id]').forEach(function(c){
+      var id=c.dataset.id, q=function(x){ return c.querySelector(x); }, m=q('.msg');
+      q('[data-play]').onclick=function(){ playInto(this, function(){ return call('tAudio',S.key,id); }, q('[data-slot]'), function(){ c.style.border=''; var t=q('[data-st]'); if(/まだ/.test(t.textContent)){ t.textContent='聞いた'; t.className='tag'; } }); };
+      q('[data-re]').onclick=function(){ this.style.display='none'; q('[data-form]').style.display='block'; };
+      c.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){
+        var t=q('textarea').value.trim(), k=b.dataset.k;
+        if(k==='次の一歩'&&!t){ m.textContent='次の一歩を、上に1つ書いてから押してください。'; q('textarea').focus(); return; }
+        var all=c.querySelectorAll('[data-k]'); all.forEach(function(x){x.disabled=true;}); m.textContent='';
+        var ng=function(){ all.forEach(function(x){x.disabled=false;}); m.textContent='返事を送れませんでした。書いた文は残っています。もう一度押してください。'; };
+        call('tReply',S.key,id,k,t).then(function(r){ if(r.ok) viewTList(window.scrollY); else ng(); }).catch(ng);
+      }; });
+    });
+  }).catch(function(){ netErr(function(){ viewTList(); }); });
+}
+
+/* ===== はじめ ===== */
+(function(){
+  if(MODE==='teacher'){ var k=ls('onso_t'); if(k) tIn(k); else viewTLogin(); return; }
+  if(AUTO_NAME&&AUTO_PW){ doLogin(AUTO_NAME,AUTO_PW); return; }
+  var sv=null; try{sv=JSON.parse(ls('onso_login')||'null');}catch(e){}
+  if(sv&&sv.n) doLogin(sv.n,sv.p); else viewLogin();
+})();
+</script>
+</body>
+</html>
