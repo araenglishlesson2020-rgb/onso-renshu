@@ -119,7 +119,7 @@ function tagOf(v){
   if(!v.open) return '<span class="tag">🔒</span>';
   if(v.state==='none') return '<span class="tag now">録音する</span>';
   if(v.state==='wait') return '<span class="tag">提出ずみ</span>';
-  return '<span class="tag '+v.state+'">返事あり</span>';
+  return '<span class="tag">提出ずみ</span>';
 }
 
 /* ===== 受講する先生 ===== */
@@ -127,7 +127,7 @@ function viewLogin(msg){
   app.innerHTML =
     '<h1>英語よみかき指導のための<br>音素講座</h1><p class="lead">Let\'s practice を読んで、録音を出すページです</p>'+
     '<div class="card"><label for="nm">お名前</label><input id="nm" autocomplete="name">'+
-    '<label for="pw">合言葉</label><input id="pw" type="password" autocomplete="current-password">'+
+    '<label for="pw">合言葉</label><input id="pw" inputmode="url" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
     '<div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>'+
     '<p class="note">出した録音を聞くのは、ひろみ先生だけです。ほかの受講者には見えません。</p>';
   var go=function(){ $('go').disabled=true; doLogin($('nm').value,$('pw').value); };
@@ -149,7 +149,6 @@ function viewHome(){
     var done=r.videos.filter(function(v){return v.state!=='none';}).length, unread=r.videos.filter(function(v){return v.unread;});
     var next=r.videos.filter(function(v){return v.open&&v.state==='none';})[0];
     var h='<h1>'+esc(S.name)+' さん</h1><p class="lead">動画を見たら、最後の Let\'s practice を録音して出してください。1つ出すと、次の回が開きます。<br><b>提出 '+done+' / '+r.videos.length+'</b></p>';
-    if(unread.length) h+='<button class="btn pink" id="urB" style="margin-bottom:12px">💌 ひろみ先生の返事を見る（動画'+unread[0].no+'）</button>';
     r.videos.forEach(function(v){
       h+='<button class="card vid'+(v.open?'':' closed')+(next&&next.no===v.no?' next':'')+'" data-no="'+v.no+'"'+(v.open?'':' disabled')+'><span class="no">'+v.no+'</span>'+
          '<span class="t"><b>'+esc(v.title)+'</b><small>'+sub(v.sub)+'</small></span>'+tagOf(v)+'</button>';
@@ -195,7 +194,8 @@ function viewVideo(v, toReply){
   loadMine(toReply);
 }
 function replyHtml(s, who){
-  if(!s.reply) return who?'<div class="muted" style="margin-top:6px">ひろみ先生が聞きます。返事がある時は、ここに出ます。</div>':'';
+  if(who) return '';   // 受講者の画面には返事を出さない（12/22 本人：返事が必要な時は LINE で）
+  if(!s.reply) return '';
   var ok=s.reply==='⭕';
   return '<div class="reply '+(ok?'ok':'step')+'"><b>'+(ok?'⭕ このままで大丈夫です':'👣 次の一歩')+'</b>'+(s.note?'\n'+esc(s.note):'')+'<div class="muted">'+(who?'ひろみ先生・':'')+esc(s.replyAt)+(!who&&s.seen?'・本人が見ました':'')+'</div></div>';
 }
@@ -245,7 +245,7 @@ function bindHara(){
   $('tlW').onclick=function(){ modal('<div class="big">'+S.rw.stage+'</div><h2>録音した日 '+S.rw.totalDays+'日</h2><p class="muted">今週は '+S.rw.week+'日。出した日が1日で🐛、2日で🫛、3日で🦋に育ちます。</p>'+say('読んだ日が増えると、あおむしが育ちます。量より「今日も開いた」が目に見えるようにしています。')); };
   $('tlN').onclick=function(){ cat(showNakamaZukan); };
   $('tlF').onclick=function(){ cat(showFoodZukan); };
-  $('tlR').onclick=function(){ modal('<div class="big">📼</div><h2>出した録音 '+S.rw.recN+'本</h2><p class="muted">返事が届いた録音は '+S.rw.okN+'本。それぞれの回を開くと、自分の録音と返事を聞き直せます。</p>'); };
+  $('tlR').onclick=function(){ modal('<div class="big">📼</div><h2>出した録音 '+S.rw.recN+'本</h2><p class="muted">それぞれの回を開くと、自分の録音を聞き直せます。</p>'); };
   if($('npB')) $('npB').onclick=showNakamaPick;
   if($('fpB')) $('fpB').onclick=showFoodPick;
   $('onB').onclick=viewReadList;
@@ -280,7 +280,7 @@ function showFoodPick(){
 function showNakamaPick(){
   cat(function(){
     var rw=S.rw; if(!rw||!rw.npend) return;
-    var h='<div class="big">🐾</div><h2>なかまを1ぴき選ぶ</h2><p class="muted">録音を出した日と、返事が届いた時に選べます。</p><div class="choices">';
+    var h='<div class="big">🐾</div><h2>なかまを1ぴき選ぶ</h2><p class="muted">録音を出した日に選べます。</p><div class="choices">';
     rw.nch.forEach(function(e){ h+='<button data-n="'+e+'"><span style="font-size:44px;line-height:1.3">'+e+'</span><br><b>'+esc(nakOf(e)[1])+'</b></button>'; });
     pick(modal(h+'</div><div class="msg"></div>'), '[data-n]', 'pickNakama', 'n', function(e){
       return modal('<div class="big">'+e+'</div><h2>'+esc(nakOf(e)[1])+'が、なかまになりました</h2>');
@@ -293,7 +293,7 @@ function showFoodZukan(){
   modal(h+'</div>');
 }
 function showNakamaZukan(){
-  var own=S.rw.nakama, h='<div class="big">🌳</div><h2>なかま '+cnt(own)+' / '+CAT.nakama.length+'</h2><p class="muted">録音を出した日ごとに1ぴき。返事が届くと、もう1ぴき。</p>';
+  var own=S.rw.nakama, h='<div class="big">🌳</div><h2>なかま '+cnt(own)+' / '+CAT.nakama.length+'</h2><p class="muted">録音を出した日ごとに1ぴき。</p>';
   CAT.areas.forEach(function(a,i){
     h+='<h3 style="font-size:15px;margin:12px 0 0;text-align:left">'+esc(a)+'</h3><div class="zk">';
     CAT.nakama.slice(i*8,i*8+8).forEach(function(x){ var n=own[x[0]]; h+='<div class="'+(n?'':'no')+'"><span class="e">'+x[0]+'</span>'+(n?esc(x[1])+(n>1?' ×'+n:''):'？')+'</div>'; });
@@ -479,7 +479,7 @@ function fresh(){ return call('myHome',S.name,S.pw).then(function(r){ if(!r.ok) 
 var T = { only:'all' };
 function viewTLogin(msg){
   app.innerHTML='<h1>音素講座｜先生用</h1><p class="lead">届いた録音を聞いて、返事をします</p>'+
-    '<div class="card"><label for="tk">先生用の合言葉</label><input id="tk" type="password"><div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>';
+    '<div class="card"><label for="tk">先生用の合言葉</label><input id="tk" inputmode="url" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>';
   $('go').onclick=function(){ this.disabled=true; tIn($('tk').value); };
 }
 function tIn(k){ call('tLogin',k).then(function(r){ if(!r.ok){ ls('onso_t',null); viewTLogin('合言葉がちがうようです。'); return; } S.key=k; ls('onso_t',k); viewTList(); }).catch(function(){ netErr(function(){ tIn(k); }); }); }
