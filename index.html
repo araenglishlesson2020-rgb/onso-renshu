@@ -129,7 +129,7 @@ function viewLogin(msg){
     '<div class="card"><label for="nm">お名前</label><input id="nm" autocomplete="name">'+
     '<label for="pw">合言葉</label><input id="pw" inputmode="url" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
     '<div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>'+
-    '<p class="note">出した録音を聞くのは、ひろみ先生だけです。ほかの受講者には見えません。</p>';
+    '<p class="note">出した録音は、ほかの受講者には見えません。</p>';
   var go=function(){ $('go').disabled=true; doLogin($('nm').value,$('pw').value); };
   $('go').onclick=go; $('pw').onkeydown=function(e){ if(e.key==='Enter') go(); };
 }
@@ -466,7 +466,7 @@ function recReview(why){
 function sent(no){
   var b=$('recBox'), first=S.cur.state==='none', nx=S.videos.filter(function(v){return v.no===no+1;})[0];
   R.blob=null; S.cur.state='wait';
-  b.innerHTML='<h2>録音を受け取りました</h2><p class="muted" style="margin:0 0 10px">ひろみ先生が聞きます。'+(first&&nx&&nx.pub?'<br>次の「'+nx.no+'. '+esc(nx.title)+'」が開きました。':'')+'</p>'+
+  b.innerHTML='<h2>録音を受け取りました</h2><p class="muted" style="margin:0 0 10px">'+(first&&nx&&nx.pub?'次の「'+nx.no+'. '+esc(nx.title)+'」が開きました。':'')+'</p>'+
     '<button class="btn pink" id="fdNow">🌍 ごちそうを1つ選ぶ</button>'+(nx&&nx.pub?'<button class="btn" id="nxB">次の回へ進む</button>':'')+'<button class="btn line" id="more">もう一度録音する</button>';
   $('more').onclick=recIdle;
   $('fdNow').onclick=function(){ var me=this; me.disabled=true; fresh().then(function(){ me.style.display='none'; showFoodPick(); }).catch(function(){ me.disabled=false; }); };
