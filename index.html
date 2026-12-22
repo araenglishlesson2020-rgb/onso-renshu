@@ -208,12 +208,12 @@ function viewLogin(msg){
   app.innerHTML =
     '<div class="hero"><span class="fl" style="left:12px;top:22px">/æ/</span><span class="fl p" style="right:14px;top:30px;animation-delay:-2s">/ʃ/</span>'+
     '<span class="fl p" style="left:18px;bottom:40px;animation-delay:-4s">/θ/</span><span class="fl" style="right:20px;bottom:56px;animation-delay:-1s">/eɪ/</span>'+
-    '<img class="logo" src="'+IMG.logo+'" alt="Beyond Core English"><h1>英語よみかき指導のための<br>音素講座</h1><p class="lead">Let\'s practice を読んで、<br>録音を出すページです</p>'+
+    '<img class="logo" src="'+IMG.logo+'" alt="Beyond Core English"><h1>英語よみかき指導のための<br>音素講座</h1><p class="lead">Let\'s practice を読んで、<br>録音を送るページです</p>'+
     '<img class="hiro" src="'+IMG.smile+'" alt="ひろ先生"></div>'+
     '<div class="card"><label for="nm">お名前</label><input id="nm" autocomplete="name">'+
     '<label for="pw">合言葉</label><input id="pw" inputmode="url" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
     '<div style="height:14px"></div><button class="btn" id="go">入る</button><div class="msg" role="alert">'+esc(msg||'')+'</div></div>'+
-    '<p class="note">出した録音は、ほかの受講者には見えません。</p>';
+    '<p class="note">送った録音は、ほかの受講者には見えません。</p>';
   var go=function(){ $('go').disabled=true; doLogin($('nm').value,$('pw').value); };
   $('go').onclick=go; $('pw').onkeydown=function(e){ if(e.key==='Enter') go(); };
 }
@@ -244,7 +244,7 @@ function renderHome(r){
     S.videos=r.videos; S.rw=r.rw;
     var done=r.videos.filter(function(v){return v.state!=='none';}).length, unread=r.videos.filter(function(v){return v.unread;});
     var next=r.videos.filter(function(v){return v.open&&v.state==='none';})[0];
-    var h='<div class="toplogo"><img src="'+IMG.logo+'" alt="Beyond Core English"></div><h1>'+esc(S.name)+' さん</h1><p class="lead">動画を見たら、最後の Let\'s practice を録音して出してください。1つ出すと、次の回が開きます。<br><b>提出 '+done+' / '+r.videos.length+'</b></p>';
+    var h='<div class="toplogo"><img src="'+IMG.logo+'" alt="Beyond Core English"></div><h1>'+esc(S.name)+' さん</h1><p class="lead">動画を見たら、最後の Let\'s practice を録音して送ってください。1つ送ると、次の回が開きます。<br><b>提出 '+done+' / '+r.videos.length+'</b></p>';
     r.videos.forEach(function(v){
       h+='<button class="card vid'+(v.open?'':' closed')+(next&&next.no===v.no?' next':'')+'" data-no="'+v.no+'"'+(v.open?'':' disabled')+'><span class="no">'+v.no+'</span>'+
          '<span class="t"><b>'+esc(v.title)+'</b><small>'+sub(v.sub)+'</small></span>'+tagOf(v)+'</button>';
@@ -285,7 +285,7 @@ function viewVideo(v, toReply){
   recIdle();
   draftGet(v.no).then(function(d){
     if(!d||!S.cur||S.cur.no!==v.no||R.rec&&R.rec.state==='recording') return;
-    R.blob=new Blob([d.buf],{type:d.mime}); R.sec=d.sec; R.rid=d.rid; recReview('まだ出していない録音が残っています。');
+    R.blob=new Blob([d.buf],{type:d.mime}); R.sec=d.sec; R.rid=d.rid; recReview('まだ送っていない録音が残っています。');
   });
   loadMine(toReply);
 }
@@ -300,7 +300,7 @@ function loadMine(scroll){
   call('mySubs',S.name,S.pw,no).then(function(r){
     if(!S.cur||S.cur.no!==no||!$('mine')) return;
     if(!r.ok||!r.subs.length){ box.innerHTML=''; return; }
-    var h='<h2 style="margin-top:18px">出した録音</h2>';
+    var h='<h2 style="margin-top:18px">送った録音</h2>';
     r.subs.forEach(function(s){
       h+='<div class="card"><div class="muted">'+esc(s.at)+(s.sec?'・'+s.sec+'秒':'')+'</div>'+replyHtml(s,true)+
          '<button class="btn line" data-play="'+esc(s.id)+'" style="margin-top:10px">▶ 自分の録音を聞く</button><div data-slot></div></div>';
@@ -308,7 +308,7 @@ function loadMine(scroll){
     box.innerHTML=h;
     box.querySelectorAll('[data-play]').forEach(function(b){ b.onclick=function(){ playInto(b, function(){ return call('myAudio',S.name,S.pw,b.dataset.play); }, b.nextSibling); }; });
     if(scroll) box.scrollIntoView({behavior:'smooth'});
-  }).catch(function(){ box.innerHTML='<div class="card muted">出した録音を読み込めませんでした。<button class="btn line" id="mr" style="margin-top:8px">もう一度読み込む</button></div>'; $('mr').onclick=function(){ loadMine(); }; });
+  }).catch(function(){ box.innerHTML='<div class="card muted">送った録音を読み込めませんでした。<button class="btn line" id="mr" style="margin-top:8px">もう一度読み込む</button></div>'; $('mr').onclick=function(){ loadMine(); }; });
 }
 function playInto(btn, get, slot, then){
   var lab=btn.textContent; btn.disabled=true; btn.textContent='読み込み中…';
@@ -338,10 +338,10 @@ function haraHtml(rw){
     '<button class="btn line" id="onB">⏱️ 1分音読をやってみる</button></section>';
 }
 function bindHara(){
-  $('tlW').onclick=function(){ modal('<div class="big">'+S.rw.stage+'</div><h2>録音した日 '+S.rw.totalDays+'日</h2><p class="muted">今週は '+S.rw.week+'日。出した日が1日で🐛、2日で🫛、3日で🦋に育ちます。</p>'+say('読んだ日が増えると、あおむしが育ちます。量より「今日も開いた」が目に見えるようにしています。')); };
+  $('tlW').onclick=function(){ modal('<div class="big">'+S.rw.stage+'</div><h2>録音した日 '+S.rw.totalDays+'日</h2><p class="muted">今週は '+S.rw.week+'日。送った日が1日で🐛、2日で🫛、3日で🦋に育ちます。</p>'+say('読んだ日が増えると、あおむしが育ちます。量より「今日も開いた」が目に見えるようにしています。')); };
   $('tlN').onclick=function(){ cat(showNakamaZukan); };
   $('tlF').onclick=function(){ cat(showFoodZukan); };
-  $('tlR').onclick=function(){ modal('<div class="big">📼</div><h2>出した録音 '+S.rw.recN+'本</h2><p class="muted">それぞれの回を開くと、自分の録音を聞き直せます。</p>'); };
+  $('tlR').onclick=function(){ modal('<div class="big">📼</div><h2>送った録音 '+S.rw.recN+'本</h2><p class="muted">それぞれの回を開くと、自分の録音を聞き直せます。</p>'); };
   if($('npB')) $('npB').onclick=showNakamaPick;
   if($('fpB')) $('fpB').onclick=showFoodPick;
   $('onB').onclick=viewReadList;
@@ -369,7 +369,7 @@ function pick(m, sel, fn, arg, done){
 function showFoodPick(){
   cat(function(){
     var rw=S.rw; if(!rw||!rw.fpend) return;
-    var h='<div class="big">🌍</div><h2>世界のごちそうを1つ選ぶ</h2><p class="muted">録音を1本出すごとに、1つ選べます。</p><div class="choices">';
+    var h='<div class="big">🌍</div><h2>世界のごちそうを1つ選ぶ</h2><p class="muted">録音を1本送るごとに、1つ選べます。</p><div class="choices">';
     rw.fch.forEach(function(id){ var f=foodOf(id); h+='<button data-f="'+id+'">'+foodPic(f,64)+'<br><b>'+esc(f[2])+'</b><br>'+esc(f[3])+(rw.foods[id]?'<br>おかわり':'')+'</button>'; });
     pick(modal(h+'</div><div class="msg"></div>'), '[data-f]', 'pickFood', 'f', function(id,r){
       var f=foodOf(id);
@@ -380,7 +380,7 @@ function showFoodPick(){
 function showNakamaPick(){
   cat(function(){
     var rw=S.rw; if(!rw||!rw.npend) return;
-    var h='<div class="big">🐾</div><h2>なかまを1ぴき選ぶ</h2><p class="muted">録音を出した日に選べます。</p><div class="choices">';
+    var h='<div class="big">🐾</div><h2>なかまを1ぴき選ぶ</h2><p class="muted">録音を送った日に選べます。</p><div class="choices">';
     rw.nch.forEach(function(e){ h+='<button data-n="'+e+'"><span style="font-size:44px;line-height:1.3">'+e+'</span><br><b>'+esc(nakOf(e)[1])+'</b></button>'; });
     pick(modal(h+'</div><div class="msg"></div>'), '[data-n]', 'pickNakama', 'n', function(e){
       return modal('<div class="big">'+e+'</div><h2>'+esc(nakOf(e)[1])+'が、なかまになりました</h2>');
@@ -388,12 +388,12 @@ function showNakamaPick(){
   });
 }
 function showFoodZukan(){
-  var own=S.rw.foods, h='<div class="big">🌍</div><h2>世界のごちそう '+cnt(own)+' / '+CAT.foods.length+'</h2><p class="muted">録音を1本出すごとに、1つ選べます。</p><div class="zk">';
+  var own=S.rw.foods, h='<div class="big">🌍</div><h2>世界のごちそう '+cnt(own)+' / '+CAT.foods.length+'</h2><p class="muted">録音を1本送るごとに、1つ選べます。</p><div class="zk">';
   CAT.foods.slice().sort(function(a,b){ return (own[b[0]]?1:0)-(own[a[0]]?1:0); }).forEach(function(f){ var n=own[f[0]]; h+='<div class="'+(n?'':'no')+'">'+(n?foodPic(f,40):'<span class="e">'+f[1]+'</span>')+'<br>'+(n?esc(f[2])+(n>1?' ×'+n:''):'？')+'</div>'; });
   modal(h+'</div>');
 }
 function showNakamaZukan(){
-  var own=S.rw.nakama, h='<div class="big">🌳</div><h2>なかま '+cnt(own)+' / '+CAT.nakama.length+'</h2><p class="muted">録音を出した日ごとに1ぴき。</p>';
+  var own=S.rw.nakama, h='<div class="big">🌳</div><h2>なかま '+cnt(own)+' / '+CAT.nakama.length+'</h2><p class="muted">録音を送った日ごとに1ぴき。</p>';
   CAT.areas.forEach(function(a,i){
     h+='<h3 style="font-size:15px;margin:12px 0 0;text-align:left">'+esc(a)+'</h3><div class="zk">';
     CAT.nakama.slice(i*8,i*8+8).forEach(function(x){ var n=own[x[0]]; h+='<div class="'+(n?'':'no')+'"><span class="e">'+x[0]+'</span>'+(n?esc(x[1])+(n>1?' ×'+n:''):'？')+'</div>'; });
@@ -416,7 +416,7 @@ function viewReadList(){
   var h='<button class="back" id="bk">← 一覧へ</button><h1>⏱️ 1分音読</h1><p class="lead">1分間に何語読めるかを計って、前の自分と比べます。録音はしません。語数は、この端末にだけ残ります。</p>';
   PASS.forEach(function(p){ var a=hist(p.id), l=a[a.length-1];
     h+='<button class="card vid" data-p="'+p.id+'"><span class="t"><b>'+p.t+'</b><small>'+p.s+'・'+words(p).length+'語</small></span><span class="tag'+(l?' now':'')+'">'+(l?'前回 '+l+'語':'まだ')+'</span></button>'; });
-  app.innerHTML=h+'<div class="hara" style="margin-top:8px">'+say('録音を出すと「1分間に約◯語」が画面に出ます。比べる相手は、ほかの子ではなく、前の自分です。')+'</div>';
+  app.innerHTML=h+'<div class="hara" style="margin-top:8px">'+say('録音を送ると「1分間に約◯語」が画面に出ます。比べる相手は、ほかの子ではなく、前の自分です。')+'</div>';
   $('bk').onclick=viewHome; window.scrollTo(0,0);
   app.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ viewRead(PASS.filter(function(p){return p.id===b.dataset.p;})[0]); }; });
 }
@@ -459,7 +459,7 @@ function viewRead(p){
   }
 }
 
-/* ===== 録った音を、出し終わるまで この端末にとっておく（IndexedDB） ===== */
+/* ===== 録った音を、送り終わるまで この端末にとっておく（IndexedDB） ===== */
 function dbx(mode, fn){ return new Promise(function(res,rej){
   var q=indexedDB.open('onso_drafts',1); q.onupgradeneeded=function(){ q.result.createObjectStore('d'); }; q.onerror=function(){ rej(q.error); };
   q.onsuccess=function(){ var db=q.result, tx=db.transaction('d',mode), r=fn(tx.objectStore('d'));
@@ -489,7 +489,7 @@ function micHelp(e){
 function recIdle(){
   var b=$('recBox'); if(!b) return;
   b.className='card rec';
-  b.innerHTML='<h2>読んだ声を録音する</h2><p class="muted" style="margin:0 0 8px">30〜60秒ほど。90秒で止まります。<br>出す前に、聞き直しも録り直しもできます。</p>'+
+  b.innerHTML='<h2>読んだ声を録音する</h2><p class="muted" style="margin:0 0 8px">30〜60秒ほど。90秒で止まります。<br>送る前に、聞き直しも録り直しもできます。</p>'+
     (CAN_MIC?'<button class="btn pink" id="rs">● 録音をはじめる</button>':'<p class="note" style="text-align:left">この画面では録音できません。録音用のページから開くか、下から録音ずみのファイルを選んでください。</p>')+
     '<div class="msg" id="rm" role="alert"></div>'+
     (window.ONSO_DEMO?'<button class="btn line" id="fake" style="margin-top:8px">仮の音で試す（見本だけ）</button>':'')+
@@ -509,7 +509,7 @@ function gotBlob(blob,sec,no,rid){
   var put=draftPut(no,blob,sec,rid).then(function(){ return true; }).catch(function(){ return false; });
   if(!S.cur||S.cur.no!==no) return;
   R.blob=blob; R.sec=sec; R.rid=rid; recReview(R.why||''); R.why='';
-  put.then(function(ok){ if(!ok&&$('rm')&&R.blob===blob) $('rm').textContent='この端末には録音を残せませんでした。出し終わるまで、この画面を閉じないでください。'; });
+  put.then(function(ok){ if(!ok&&$('rm')&&R.blob===blob) $('rm').textContent='この端末には録音を残せませんでした。送り終わるまで、この画面を閉じないでください。'; });
 }
 function startRec(){
   var b0=$('rs'), no=S.cur.no; b0.disabled=true; $('rm').textContent='';
@@ -547,18 +547,18 @@ function recReview(why){
   var blob=R.blob, sec=R.sec, rid=R.rid, no=S.cur.no;
   b.className='card rec';
   b.innerHTML='<h2>聞いてみる'+(sec?'（'+sec+'秒）':'')+'</h2>'+(why?'<p class="muted" style="margin:0">'+esc(why)+'</p>':'')+'<audio controls src="'+URL.createObjectURL(blob)+'"></audio>'+
-    '<div class="row"><button class="btn line" id="again">録り直す</button><button class="btn pink" id="send">出す</button></div><div class="msg" id="rm" role="alert"></div>';
+    '<div class="row"><button class="btn line" id="again">録り直す</button><button class="btn pink" id="send">送る</button></div><div class="msg" id="rm" role="alert"></div>';
   $('again').onclick=recIdle;
   $('send').onclick=function(){
     var me=this; me.disabled=true; $('again').disabled=true; me.textContent='送っています…'; $('rm').textContent='';
-    var ng=function(t){ if(!$('send')||S.cur&&S.cur.no!==no) return; $('rm').textContent=t; $('send').disabled=false; $('send').textContent='もう一度出す'; $('again').disabled=false; };
+    var ng=function(t){ if(!$('send')||S.cur&&S.cur.no!==no) return; $('rm').textContent=t; $('send').disabled=false; $('send').textContent='もう一度送る'; $('again').disabled=false; };
     var fr=new FileReader();
-    fr.onerror=function(){ ng('録音を読み取れませんでした。もう一度「出す」を押してください。'); };
+    fr.onerror=function(){ ng('録音を読み取れませんでした。もう一度「送る」を押してください。'); };
     fr.onload=function(){
       call('submit',S.name,S.pw,no,String(fr.result).split(',')[1],blob.type,sec,rid).then(function(r){
-        if(!r.ok){ ng(r.error==='big'?'録音が長すぎました。90秒までで録り直してください。':r.error==='login'?'合言葉を確かめられませんでした。一覧へ戻り、入り直してください。録音はこの端末に残っています。':'送れませんでした。録音はこの端末に残っています。もう一度「出す」を押してください。'); return; }
+        if(!r.ok){ ng(r.error==='big'?'録音が長すぎました。90秒までで録り直してください。':r.error==='login'?'合言葉を確かめられませんでした。一覧へ戻り、入り直してください。録音はこの端末に残っています。':'送れませんでした。録音はこの端末に残っています。もう一度「送る」を押してください。'); return; }
         draftDel(no); if(S.cur&&S.cur.no===no) sent(no);
-      }).catch(function(){ ng('送れませんでした。録音はこの端末に残っています。\n電波のよい所で、もう一度「出す」を押してください。'); });
+      }).catch(function(){ ng('送れませんでした。録音はこの端末に残っています。\n電波のよい所で、もう一度「送る」を押してください。'); });
     };
     fr.readAsDataURL(blob);
   };
