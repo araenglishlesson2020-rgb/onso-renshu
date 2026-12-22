@@ -224,11 +224,23 @@ function doLogin(n,p){
     viewHome();
   }).catch(function(){ if(S.name||ls('onso_login')) netErr(function(){ doLogin(n,p); }); else viewLogin('つながりませんでした。電波を確かめて、もう一度お試しください。'); });
 }
+var PEND=Promise.resolve();
+function homeKey(){ return 'onso_home_'+S.name; }
 function viewHome(){
   S.cur=null;
-  app.innerHTML='<p class="muted">読み込み中…</p>';
-  call('myHome',S.name,S.pw).then(function(r){
-    if(!r.ok){ viewLogin(); return; }
+  var c=null; try{ c=JSON.parse(ls(homeKey())||'null'); }catch(e){}
+  if(c&&c.ok){ renderHome(c); } else app.innerHTML='<p class="muted">読み込み中…</p>';
+  var cs=c?JSON.stringify(c):'';
+  PEND.then(function(){ return call('myHome',S.name,S.pw); }).then(function(r){
+    if(!r.ok){ ls(homeKey(),null); viewLogin(); return; }
+    var js=JSON.stringify(r); ls(homeKey(),js);
+    if(js===cs) return;
+    if(c&&c.ok&&!$('homeMark')) return;
+    var y=window.scrollY; renderHome(r); window.scrollTo(0,y);
+  }).catch(function(){ if(!(c&&c.ok)) netErr(viewHome); });
+}
+function renderHome(r){
+  {
     S.videos=r.videos; S.rw=r.rw;
     var done=r.videos.filter(function(v){return v.state!=='none';}).length, unread=r.videos.filter(function(v){return v.unread;});
     var next=r.videos.filter(function(v){return v.open&&v.state==='none';})[0];
@@ -237,15 +249,15 @@ function viewHome(){
       h+='<button class="card vid'+(v.open?'':' closed')+(next&&next.no===v.no?' next':'')+'" data-no="'+v.no+'"'+(v.open?'':' disabled')+'><span class="no">'+v.no+'</span>'+
          '<span class="t"><b>'+esc(v.title)+'</b><small>'+sub(v.sub)+'</small></span>'+tagOf(v)+'</button>';
     });
-    h+=haraHtml(r.rw)+'<button class="btn line" id="out" style="margin-top:8px">ログアウト</button>';
+    h+='<span id="homeMark" hidden></span>'+haraHtml(r.rw)+'<button class="btn line" id="out" style="margin-top:8px">ログアウト</button>';
     app.innerHTML=h;
     app.querySelectorAll('.vid').forEach(function(el){
       el.onclick=function(){ var v=S.videos.filter(function(x){return x.no==el.dataset.no;})[0]; if(v&&v.open) viewVideo(v); };
     });
     if($('urB')) $('urB').onclick=function(){ viewVideo(unread[0], true); };
     bindHara();
-    $('out').onclick=function(){ ls('onso_login',null); S={name:'',pw:'',videos:[]}; viewLogin(); };
-  }).catch(function(){ netErr(viewHome); });
+    $('out').onclick=function(){ ls(homeKey(),null); ls('onso_login',null); S={name:'',pw:'',videos:[]}; viewLogin(); };
+  }
 }
 function embed(url){
   if(!url) return '';
@@ -345,9 +357,13 @@ function modal(html, keep){
 }
 function pick(m, sel, fn, arg, done){
   m.querySelectorAll(sel).forEach(function(b){ b.onclick=function(){
-    m.querySelectorAll(sel).forEach(function(x){x.disabled=true;});
-    call(fn,S.name,S.pw,b.dataset[arg]).then(function(r){ m.remove(); if(!r.ok){ if($('tlW')) viewHome(); return; } S.rw=r.rw; done(b.dataset[arg],r).dirty=true; })
-    .catch(function(){ m.querySelectorAll(sel).forEach(function(x){x.disabled=false;}); var e=m.querySelector('.msg'); if(e) e.textContent='つながりませんでした。もう一度選んでください。'; });
+    var id=b.dataset[arg], rw=S.rw||{}, isF=fn==='pickFood', own=(isF?rw.foods:rw.nakama)||{}, n=(own[id]||0)+1;
+    m.remove(); if(isF){ sfx.win(); } else { sfx.start(); }
+    own[id]=n; if(isF){ rw.foods=own; rw.fpend=Math.max(0,(rw.fpend||1)-1); } else { rw.nakama=own; rw.npend=Math.max(0,(rw.npend||1)-1); }
+    try{ var c=JSON.parse(ls(homeKey())||'null'); if(c&&c.rw){ c.rw=rw; ls(homeKey(),JSON.stringify(c)); } }catch(e){}
+    var res=done(id,{ok:true,again:n>1,n:n}); res.dirty=true;
+    var send=function(k){ return call(fn,S.name,S.pw,id).then(function(r){ if(r&&r.ok){ S.rw=r.rw; } else if(k<1) return send(k+1); },function(){ if(k<2) return new Promise(function(ok){ setTimeout(ok,1500); }).then(function(){ return send(k+1); }); modal('<h2>保存できませんでした</h2><p class="muted">電波のよい所で、もう一度ひらいてください。</p>'); }); };
+    PEND=PEND.then(function(){ return send(0); });
   }; });
 }
 function showFoodPick(){
@@ -555,11 +571,13 @@ function sent(no){
   b.innerHTML='<h2>録音を受け取りました</h2><p class="muted" style="margin:0 0 10px">'+(first&&nx&&nx.pub?'次の「'+nx.no+'. '+esc(nx.title)+'」が開きました。':'')+'</p>'+
     '<button class="btn pink" id="fdNow">🌍 ごちそうを1つ選ぶ</button>'+(nx&&nx.pub?'<button class="btn" id="nxB">次の回へ進む</button>':'')+'<button class="btn line" id="more">もう一度録音する</button>';
   $('more').onclick=recIdle;
-  $('fdNow').onclick=function(){ var me=this; me.disabled=true; fresh().then(function(){ me.style.display='none'; showFoodPick(); }).catch(function(){ me.disabled=false; }); };
-  if($('nxB')) $('nxB').onclick=function(){ var me=this; me.disabled=true; fresh().then(function(){ var v=S.videos.filter(function(x){return x.no===no+1;})[0]; if(v&&v.open) viewVideo(v); else viewHome(); }).catch(function(){ me.disabled=false; }); };
+  var FR=fresh(); FR.catch(function(){});
+  var again=function(){ return FR.catch(function(){ FR=fresh(); return FR; }); };
+  $('fdNow').onclick=function(){ var me=this; me.disabled=true; again().then(function(){ me.style.display='none'; showFoodPick(); }).catch(function(){ me.disabled=false; }); };
+  if($('nxB')) $('nxB').onclick=function(){ var me=this; me.disabled=true; again().then(function(){ var v=S.videos.filter(function(x){return x.no===no+1;})[0]; if(v&&v.open) viewVideo(v); else viewHome(); }).catch(function(){ me.disabled=false; }); };
   loadMine();
 }
-function fresh(){ return call('myHome',S.name,S.pw).then(function(r){ if(!r.ok) throw 0; S.rw=r.rw; S.videos=r.videos; }); }
+function fresh(){ return call('myHome',S.name,S.pw).then(function(r){ if(!r.ok) throw 0; S.rw=r.rw; S.videos=r.videos; ls(homeKey(),JSON.stringify(r)); }); }
 
 /* ===== ひろみ先生 ===== */
 var T = { only:'all' };
@@ -610,7 +628,7 @@ function viewTList(y){
   sndBtn();
   if(AUTO_NAME&&AUTO_PW){ doLogin(AUTO_NAME,AUTO_PW); return; }
   var sv=null; try{sv=JSON.parse(ls('onso_login')||'null');}catch(e){}
-  if(sv&&sv.n) doLogin(sv.n,sv.p); else viewLogin();
+  if(sv&&sv.n){ S.name=sv.n; S.pw=sv.p; viewHome(); } else viewLogin();
 })();
 </script>
 </body>
